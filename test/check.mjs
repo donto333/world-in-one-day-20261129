@@ -17,8 +17,14 @@ assert.equal(entry.readUInt32BE(8), 13, 'Invalid IHDR length');
 assert.equal(entry.toString('ascii', 12, 16), 'IHDR', 'Missing PNG header');
 assert.equal(entry.readUInt32BE(16), 1024, 'PNG width');
 assert.equal(entry.readUInt32BE(20), 1024, 'PNG height');
-assert.ok(readFileSync(join(repo, 'art', 'page.html'), 'utf8').includes('Sunday 29 November 2026'),
-  'Generated page is missing the edition date');
+const page = readFileSync(join(repo, 'art', 'page.html'), 'utf8');
+assert.ok(page.includes('Sunday 29 November 2026'), 'Generated page is missing the edition date');
+const storyNumbers = [...page.matchAll(/data-story="(\d+)"/g)].map(([, number]) => Number(number));
+assert.deepEqual(storyNumbers, Array.from({ length: 39 }, (_, i) => i + 1), 'Story numbering');
+const regionCounts = [...page.matchAll(/class="region" data-text>[^<]+<b>(\d+)<\/b>/g)]
+  .map(([, count]) => Number(count));
+assert.equal(regionCounts.length, 7, 'Region strip length');
+assert.equal(regionCounts.reduce((total, count) => total + count, 0), 39, 'Region strip total');
 
 mkdirSync(out, { recursive: true });
 const directories = [];

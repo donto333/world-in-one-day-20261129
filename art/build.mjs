@@ -1,4 +1,4 @@
-﻿import { writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -26,9 +26,9 @@ const hemicycle = svg(308,119,rect(0,0,308,119,'#f0e9d8') +
     return circle(...point(r,angle).map(v=>v.toFixed(2)),1.65,color);
   }).join('') +
   path(`M${point(89,threshold).join(' ')}L${point(97,threshold).join(' ')}`, 'none',ink,2) +
-  label(108,13,'176 majority',11) + label(70,94,'350 seats',13) +
+  label(200,92,'176 majority',14) + label(200,112,'350 seats',14) +
   parties.map(([name,count,color],i) =>
-    circle(212,28+i*22,4.5,color)+label(223,32+i*22,`${name} ${count}`,13)).join(''));
+    circle(205,11+i*19,4.5,color)+label(216,15+i*19,`${name} ${count}`,14)).join(''));
 
 // Hand-drawn border and coast in longitude and latitude, including Crimea.
 const ukraineBorder = [
@@ -53,7 +53,7 @@ const ukraine = svg(308,119,rect(0,0,308,119,'#d7e2de') +
   '<g clip-path="url(#ukraine-outline)">'+rect(0,0,308,119,'#efc373')+rect(0,0,308,55,blue)+'</g>' +
   path(ukrainePath,'none',ink,1.6)+path(frontPath,'none',red,3) +
   label(91,50,'UKRAINE',16,'#fff')+path('M238 88l-10-16','none',red,1.5)+
-  rect(213,90,84,20,red,3)+label(221,104,'FRONT LINE',11,'#fff'));
+  rect(207,90,94,21,red,3)+label(215,105,'FRONT LINE',14,'#fff'));
 
 const saudi = svg(308,119,rect(0,0,308,119,'#1c3845') +
   circle(245,50,38,'#36525b') +
@@ -63,24 +63,60 @@ const saudi = svg(308,119,rect(0,0,308,119,'#1c3845') +
   path('M286 14Q227 7 165 32','none','#e6e9dc',2) +
   path('M150 27l14 10-17 4 4-6Z',gold) +
   path('M163 19v8m0 16v8m-16-16h8m16 0h8m-26-11 6 6m9 9 6 6m0-21-6 6m-9 9-6 6','none','#fff3d8',2) +
-  rect(236,92,61,19,ink,3)+label(243,106,'RIYADH',12,'#fff'));
+  rect(231,92,67,20,ink,3)+label(237,107,'RIYADH',14,'#fff'));
+
+// North is up. The narrow strip follows the coast southwest to the Egypt border.
+const gaza = svg(308,119,rect(0,0,308,119,'#e7dcc3') +
+  path('M0 0H168L151 17 134 32 117 51 103 65 91 77 71 94 42 119H0Z','#39748a') +
+  path('M91 77l14 14 13 28H42l29-25Z','#d5bb94') +
+  path('M105 91l13 28','none','#8c7658',1.5) +
+  path('M145 22l12 7-2 10-9 9-8 4-7 11-10 6-8 14-8 8-14-14 12-12 14-14 17-19Z','#bd5844',ink,1.7) +
+  label(12,23,'MEDITERRANEAN',14,'#fff') + label(13,59,'GAZA STRIP',14,'#fff') +
+  path('M88 56l23 1','none','#fff1cc',1.4) +
+  label(193,42,'ISRAEL',16) + label(57,111,'EGYPT',14) +
+  rect(150,78,150,28,ink,4)+circle(164,92,8,teal)+path('M160 92l3 3 5-6','none','#fff',1.5) +
+  label(177,97,'PILOT APPROVED',14,'#fff'));
 
 const medium = (bg,body) => svg(230,64,rect(0,0,230,64,bg)+body);
-const art = [
-  hemicycle, ukraine, saudi,
+const rial = medium('#d7e3d4',
+  rect(20,13,93,39,'#477d60',4)+rect(25,17,83,31,'#dae4c2',3)+
+  circle(69,32,12,'#81a178')+label(62,38,'$',17,ink) +
+  path('M128 49l21-7 17 1 27-26 16-4m-13-4 13 4-5 12','none','#8b392f',3) +
+  path('M126 54h87','none','#6a8570',1));
+const ebola = medium('#e4d9c1',
+  path('M108 0h122v64H76Z','#b9c3a0') +
+  path('M117 0l-16 64m55-64-13 64m52-64-7 64M99 21h131M90 44h140','none','#8e9d85',1) +
+  [157,194].map((x,i)=>circle(x,26+i*17,8,'#a74338')+circle(x,26+i*17,3,'#ffcf81')).join('') +
+  path('M55 31L178 46 146 8Z','#f8e8a76b') +
+  path('M43 14l23 10-8 16-23-10Z','#334f62') +
+  path('M30 13l12 4-5 11-12-4Zm35 13 12 4-5 11-12-4Z','#397c99') +
+  path('M46 31q-8 9-15 1m15-1-5 9','none',ink,2) +
+  rect(7,46,146,16,'#f4ecd8',2)+label(12,58,'OFFICIAL TOLL 6,025',14));
+const tirana = medium('#e5cec1',
+  path('M128 54V18h80v36m-86-37 46-13 46 13Z','#b18a78') +
+  path('M142 22v26m16-26v26m17-26v26m17-26v26','none','#f1dece',5) +
+  path('M21 59v-8q0-10 13-10t13 10v8m5 0v-7q0-10 14-10t14 10v7m5 0v-9q0-10 14-10t14 10v9',ink) +
+  [34,66,99].map((x,i)=>circle(x,34-i%2,6,ink)).join('') +
+  rect(47,6,48,18,red,2)+path('M71 24v17m-17-28h33m-30 5h27','none','#f5d9c5',2));
+const tennis = medium('#cfdcc9',
+  path('M25 11h180l17 44H8Z','#619176')+path('M33 16h163l12 33H20ZM115 17v32M27 32h175','none','#eff3da',1.3) +
+  path('M97 13h36v13q0 15-18 15T97 26Zm7 4H90v6q0 9 12 9m24 0q14 0 14-9v-6h-12','none',gold,4) +
+  path('M115 42v6m-12 3h24','none',gold,4)+circle(180,34,8,'#f4e87e') +
+  path('M175 29q7 2 9 10','none','#fff9c9',1.4));
+const [hormuz,unity,swiss,oil,miners,crete,cygnus,flights] = [
   medium('#275461', waves(0,51,9)+waves(13,59,8) +
     path('M23 35h121l-15 14H39Z',gold)+rect(35,25,27,11,cream)+rect(40,18,13,7,cream) +
     path('M67 33h55m-48 0v-5h43v5','none',cream,1.5) +
     path('M179 37v-8m6 10 5-6m-3 12h8m-10 6 5 6m-11-4v8m-6-10-5 6m3-12h-8m10-6-5-6','none',gold,2.4) +
     circle(179,45,9,ink)+circle(177,42,2.5,'#77a3a6') +
-    rect(133,6,90,18,cream,3)+label(141,19,'UNVERIFIED',11)),
+    rect(126,6,99,20,cream,3)+label(132,21,'UNVERIFIED',14)),
   medium('#e8e0cc',
     rect(26,18,20,35,teal,4)+rect(184,18,20,35,red,4) +
     path('M36 55V44q0-10 10-10h13q10 0 12 12l11 9ZM194 55V44q0-10-10-10h-13q-10 0-12 12l-11 9Z',ink) +
     circle(55,25,8,ink)+circle(175,25,8,ink) +
     rect(69,47,92,8,'#a56f50',3)+rect(81,54,5,7,'#744d3b')+rect(144,54,5,7,'#744d3b') +
     path('M109 32h-7a4 4 0 0 0 0 8h5m14-8h7a4 4 0 0 1 0 8h-5m-12 2 3-4m3-5 3-4','none',red,2) +
-    rect(83,6,64,17,ink,3)+label(92,18,'NO DEAL',11,'#fff')),
+    rect(77,4,76,20,ink,3)+label(84,19,'NO DEAL',14,'#fff')),
   medium('#eadbc9',rect(19,15,35,35,red,5)+rect(33,22,7,21,'#fff')+rect(26,29,21,7,'#fff') +
     rect(70,26,69,32,ink,3)+rect(81,31,47,3,'#afc3c4') +
     path('M91 7l21 1 9 21H89Z',cream) +
@@ -90,10 +126,10 @@ const art = [
         (i<2?path('M'+(x+6)+' '+(y+9)+'l4 4 6-7','none','#276056',2):
           path('M'+(x+8)+' '+(y+6)+'l7 7m0-7-7 7','none',red,2));
     }).join('')),
-  medium('#cddbd2',rect(49,13,47,41,ink,5)+path('M49 23h47m-47 21h47','none','#9fb3a7',2)+path('M72 24c-7 9-9 12-9 16a9 9 0 0 0 18 0c0-4-2-7-9-16Z',gold)+rect(126,12,56,43,cream,5)+rect(126,12,56,13,teal,4)+label(138,44,'JUNE',12)),
+  medium('#cddbd2',rect(49,13,47,41,ink,5)+path('M49 23h47m-47 21h47','none','#9fb3a7',2)+path('M72 24c-7 9-9 12-9 16a9 9 0 0 0 18 0c0-4-2-7-9-16Z',gold)+rect(126,12,56,43,cream,5)+rect(126,12,56,13,teal,4)+label(135,44,'JUNE',14)),
   medium('#37434a',path('M0 55l36-30 24 14 26-29 34 28 20-15 47 31 43-22v32H0Z','#657272')+
     path('M84 51q5-22 25-22t25 22Z',gold)+rect(78,48,62,6,cream,3)+rect(105,32,9,13,'#e59a49',2)+path('M151 53l12-13 15 4 6 12h-32Z',ink)),
-  medium('#306b78',waves(3,52,8)+waves(18,60,8)+path('M128 8l25-3 15 3 17-1 16 3 4 6-8 7-15 2-16-3-14 2-21-4Z','#efd6a5')+label(149,19,'CRETE',11)+
+  medium('#306b78',waves(3,52,8)+waves(18,60,8)+path('M128 8l25-3 15 3 17-1 16 3 4 6-8 7-15 2-16-3-14 2-21-4Z','#efd6a5')+label(143,20,'CRETE',14)+
     path('M41 40q39 8 87-5l-15 14H57Z',gold)+[60,74,88,102].map(x=>circle(x,36,3.7,cream)).join('')+
     path('M92 22q15-10 29-8m-5-5 6 5-4 5','none','#f8e8be',1.5)),
   medium('#233e55',circle(175,16,9,'#e8cf9d')+path('M0 62q96-22 230-5v7H0Z','#437c8c')+
@@ -103,86 +139,82 @@ const art = [
     path('M99 31l26 1-12-17 8-1 23 18 42-2q12 1 9 7l-50 3-20 13-8-1 10-12-23-2-10-12Z',ink)),
 ];
 
+const regions = ['Europe','Middle East','Asia','Africa','Americas','Oceania','Space'];
 const stories = [
-  ['Madrid · Spain',"Spain's right wins majority",'PP 132 + Vox 52 = 184 of 350 seats.','Sánchez concedes; turnout ~79%; no coalition yet.','NEAR-FINAL','France 24 / Interior Ministry'],
-  ['Ukraine','Zelensky open to ceasefire','Halt at current line; annexations not recognised.','Russian strikes kill 3+, Ukrainian officials say.','Moscow claims it downed 1,017 Ukrainian drones.','REPORTED','Al Jazeera via NewsLantern'],
-  ['Saudi Arabia · Yemen','Saudi coalition hits Houthis','It says it intercepted missiles, one aimed at Riyadh.','Houthis threaten Jeddah and Red Sea ports.','Pakistan says it will send troops.','REPORTED','CNBC'],
-  ['Strait of Hormuz','Iran claims tanker mine hits','Guard navy says two tankers hit.','Another report cites one burning tanker.','CLAIM','Middle East Eye'],
-  ['Israel','Unity talks end without deal','Netanyahu–Eisenkot talks last ~2 hours.','Neither bloc has 61 of 120 seats.','REPORTED','Gulf News'],
-  ['Switzerland','Swiss ease arms export rules','Fireworks limits pass; VAT rise and',"couples’ tax change fail.",'CONFIRMED','UPI / Wikipedia'],
-  ['Oil markets','OPEC+ puts off quotas','2027 decision deferred to June.','Production capacity review continues.','REPORTED','bne IntelliNews'],
-  ['Kohlu · Pakistan','11 coal miners killed','Gunmen stopped vehicles.','No group had claimed responsibility.','REPORTED','The Statesman / Anadolu'],
-  ['Crete · Greece','2,027+ migrants reach Crete','From eastern Libya in 24 hours.','Year’s high, migration minister says.','REPORTED','Anadolu / Greek minister'],
-  ['Cape Canaveral · US','Cygnus XL heads to ISS','Falcon 9 launches ~5 t of cargo.','Space station arrival expected Tuesday.','REPORTED','Space.com'],
-  ['United States','Storms delay 5,400+ flights','Thanksgiving return travel hit.','FlightAware, by early Sunday evening.','REPORTED','ArchyNewsy / FlightAware'],
+  ['Europe','Madrid · Spain',["Spain’s right wins",'majority'],['PP 132 + Vox 52 = 184 of 350 seats.','Sánchez concedes. Turnout ~79%.','No coalition yet.'],'NEAR-FINAL','France 24 / Interior Ministry',hemicycle],
+  ['Middle East','Israel · Gaza',['Israel approves','Gaza force pilot'],['International Stabilization Force.','Cabinet: sole mission is disarming Hamas.','No entry date or troop count announced.'],'REPORTED','Axios / France 24',gaza],
+  ['Europe','Ukraine',['Zelensky open to','ceasefire'],['Halt at current line; annexations not recognised.','Russian strikes kill 3+, Ukrainian officials say.','Moscow claims it downed 1,017 Ukrainian drones.'],'REPORTED','Al Jazeera via NewsLantern',ukraine],
+  ['Middle East','Saudi Arabia · Yemen',['Saudi coalition','hits Houthis'],['It says it intercepted a Riyadh-bound missile.','Houthis threaten Jeddah and Red Sea ports.','Pakistan says it will send troops.'],'REPORTED','CNBC',saudi],
+  ['Middle East','Strait of Hormuz',['Iran claims tanker mine hits'],['Guard navy says two tankers hit.'],'CLAIM','Middle East Eye',hormuz],
+  ['Middle East','Israel',['Unity talks end without deal'],['Neither bloc has 61 of 120 seats.'],'REPORTED','Gulf News',unity],
+  ['Europe','Switzerland',['Swiss ease arms export rules'],['Fireworks limits pass. Both tax votes fail.'],'CONFIRMED','UPI / Wikipedia',swiss],
+  ['Middle East','Iran',['Rial passes 3m per US dollar'],['Tehran open market: ~1.15m a year ago.'],'REPORTED','Al Jazeera',rial],
+  ['Europe','Oil markets',['OPEC+ puts off 2027 quotas'],['Decision deferred to June 2027.'],'REPORTED','bne IntelliNews',oil],
+  ['Asia','Kohlu · Pakistan',['11 coal miners killed'],['Gunmen stopped vehicles. No group claimed it.'],'REPORTED','The Statesman / Anadolu',miners],
+  ['Europe','Crete · Greece',['2,027+ migrants reach Crete'],['From eastern Libya in 24 hours.'],'REPORTED','Anadolu / Greek minister',crete],
+  ['Africa','DR Congo',['Ebola toll: possible undercount'],['Satellite analysis points to two hard-hit areas.'],'REPORTED','Reuters / Daily Maverick',ebola],
+  ['Europe','Tirana · Albania',['Protest clashes resume'],['Day two. Protesters demand PM resign.'],'REPORTED','Euronews',tirana],
+  ['Space','Cape Canaveral · US',['Cygnus XL heads to ISS'],['Falcon 9 lofts ~5 t. Arrival expected Tuesday.'],'REPORTED','Space.com',cygnus],
+  ['Americas','United States',['Storms delay 5,400+ flights'],['Thanksgiving return travel, by early evening.'],'REPORTED','ArchyNewsy / FlightAware',flights],
+  ['Europe','Bologna · Italy',['Italy wins Davis Cup'],['Beat Spain 2–1 for fourth straight title.'],'REPORTED','The Tico Times',tennis],
 ];
 
 const briefs = [
-  ['DR Congo','HEALTH','Reuters satellite analysis suggests Ebola deaths are undercounted in two hard-hit areas.',12],
-  ['Geneva','CHESS','Javokhir Sindarov beats world champion D. Gukesh in Game 5 to lead 3–2.'],
-  ['Bologna','SPORT','Italy beats Spain 2–1 for fourth straight Davis Cup.'],
-  ['Lusail','SPORT','Antonelli wins Qatar GP, his 10th win this season.'],
-  ['Taiyuan','SPACE','Long March-6C launches four satellites.'],
-  ['Ecuador','ELECTION','Polls for mayors and provincial prefects.'],
-  ['Karachi','DISASTER','Building collapse death toll rises to 16.'],
-  ['Beijing','DIPLOMACY','China calls “reunification” inevitable after Taiwan vote.'],
-  ['New Zealand','POLITICS','Luxon calls coalition talks constructive.'],
-  ['Bangladesh','UNREST','Clashes near Padma Bridge kill at least 2.'],
-  ['Libya','DIPLOMACY','Tripoli summons its ambassador to Ukraine for consultations over the 22 Nov Benghazi port attack.'],
-  ['Jordan','ATTACK','Karak church shooting toll rises to 10.'],
-  ['Gulf of Oman','CONFLICT','Iran claims US drone hit boat. 1 missing, 2 rescued.'],
-  ['Manila','JUSTICE','Drug-war victims’ families seek justice on the eve of Duterte’s ICC trial.'],
+  ['Europe','Geneva','sport','Chess: Sindarov beats D. Gukesh in Game 5, leads 3–2.'],
+  ['Middle East','Lusail','sport','F1: Antonelli wins Qatar GP, his 10th win this season.'],
+  ['Space','Taiyuan','space','Long March-6C launches four satellites.'],
+  ['Americas','Ecuador','government','Votes for mayors and provincial prefects.'],
+  ['Asia','Karachi','society','Building collapse toll rises to 16.'],
+  ['Asia','Beijing','government','China calls “reunification” inevitable after Taiwan vote.'],
+  ['Oceania','New Zealand','government','Luxon calls coalition talks constructive.'],
+  ['Asia','Bangladesh','security','Padma Bridge clashes kill at least 2.'],
+  ['Africa','Libya','government','Summons its ambassador to Ukraine for consultations over the 22 Nov Benghazi port attack.'],
+  ['Middle East','Jordan','security','Karak church shooting toll rises to 10.'],
+  ['Middle East','Gulf of Oman','security','Iran claims US drone hit boat. 1 missing, 2 rescued.'],
+  ['Asia','Manila','society','Drug-war victims’ families seek justice before Duterte’s ICC trial.'],
+  ['Asia','Kazakhstan','government','Votes for 3,447 seats across 228 local councils.'],
+  ['Europe','Gagauzia','government','Independent Alexandr Stoianoglo elected governor.'],
+  ['Asia','Bangladesh / Pakistan','economy','Sign five-year essentials pact covering rice, wheat and sugar.'],
+  ['Asia','Jharkhand','society','13 devotees killed in highway crash.'],
+  ['Americas','El Salvador / Haiti','security','Bukele tells gangs to surrender and return four kidnapped technicians.'],
+  ['Americas','Washington','economy','Lawmakers to question Nvidia chief over alleged chip smuggling to China.'],
+  ['Europe','Valencia','sport','MotoGP: Raul Fernandez wins. Marc Marquez 2nd in final race.'],
+  ['Asia','Tokyo','sport','Horse racing: Ombudsman wins Japan Cup with William Buick.'],
+  ['Europe','England','sport','Football: Arsenal 2–2 Man City. Everton 1–1 Liverpool.'],
+  ['Middle East','Doha','sport','Cricket: Sri Lanka A beats Pakistan A by one wicket in final.'],
+  ['Europe','Turkiye','sport','Basketball: 101–83 win over Iceland in FIBA World Cup qualifier.'],
 ];
 
-// Simplified coastlines in longitude and latitude, with the Pacific split at the dateline.
-const coasts = [
-  [[-168,66],[-158,71],[-140,69],[-125,73],[-108,71],[-95,76],[-79,72],[-65,59],[-60,52],[-73,46],[-81,30],[-81,25],[-90,29],[-98,21],[-87,21],[-82,9],[-78,8],[-83,8],[-95,16],[-105,22],[-116,31],[-125,49],[-134,58],[-151,60],[-161,55],[-168,57],[-156,64]],
-  [[-73,77],[-56,83],[-28,82],[-18,72],[-29,61],[-45,59],[-57,66]],
-  [[-80,9],[-73,12],[-60,9],[-49,1],[-35,-6],[-39,-17],[-48,-28],[-57,-38],[-66,-55],[-73,-52],[-75,-35],[-71,-18],[-81,-5]],
-  [[-10,36],[-10,43],[-3,44],[-6,49],[4,52],[9,55],[7,61],[18,70],[32,70],[42,67],[61,70],[76,73],[108,76],[139,73],[161,68],[179,66],[177,59],[163,57],[155,49],[141,49],[132,42],[126,33],[121,24],[111,20],[105,9],[103,1],[99,7],[96,17],[88,22],[80,8],[77,8],[70,22],[62,24],[58,23],[54,16],[46,13],[41,17],[36,30],[30,32],[34,37],[26,40],[20,39],[15,44],[10,43],[4,44],[0,41],[-5,36]],
-  [[-17,15],[-17,22],[-10,31],[-5,36],[9,37],[18,32],[30,31],[34,28],[41,13],[51,11],[46,1],[39,-8],[34,-20],[27,-34],[18,-35],[11,-25],[12,-11],[8,3],[-3,5],[-9,5]],
-  [[48,-13],[50,-17],[47,-25],[44,-25],[44,-19]],
-  [[112,-22],[115,-34],[126,-35],[132,-32],[143,-38],[151,-35],[154,-27],[146,-17],[142,-11],[138,-17],[130,-12],[123,-16]],
-  [[172,-35],[178,-38],[174,-42],[168,-46],[165,-45],[170,-40]],
-  [[96,5],[106,-5],[115,-8],[125,-9],[132,-5],[141,-9],[151,-6],[145,-3],[134,-3],[124,-5],[112,-5],[107,-1]],
-  [[131,32],[136,36],[140,42],[145,45],[142,39],[139,34]],
-  [[-10,50],[-5,50],[1,54],[-3,59],[-7,58]],
-];
-const project = (lon,lat) => [175+lon*.945, 83-lat*.945];
-const pinData = [
-  [-3.70,40.42,151,37], [30.52,50.45,222,18], [46.68,24.71,211,79],
-  [56.30,26.60,242,71], [35.21,31.77,224,64], [7.45,46.95,172,20],
-  [16.36,48.23,194,21], [69.25,29.90,260,53], [25.13,35.24,188,62],
-  [-80.60,28.56,112,66], [-98.00,39.00,67,67], [23.65,-2.88,176,103],
-];
-for (const [i,[,,x,y]] of pinData.entries()) {
-  if (pinData.slice(0,i).some(([,,px,py])=>Math.hypot(px-x,py-y)<16)) {
-    throw new Error('Overlapping map pin '+(i+1));
-  }
+const leadCount = 4;
+const counts = Object.fromEntries(regions.map(region=>[region,0]));
+for (const [region] of [...stories,...briefs]) {
+  if (!Object.hasOwn(counts, region)) throw new Error('Unknown story region: '+region);
+  counts[region]++;
 }
-const map = svg(350,154,rect(0,0,350,154,'#dbe9e5',4) +
-  [0,30,60,-30,-60].map(lat=>path(`M5 ${project(0,lat)[1]}H345`,'none','#c5d9d3',1)).join('') +
-  coasts.map(poly=>path('M'+poly.map(p=>project(...p).join(' ')).join('L')+'Z','#a6b7a0','#799888',.65)).join('') +
-  pinData.map(([lon,lat,x,y])=>{
-    const [px,py]=project(lon,lat);
-    return path(`M${px} ${py}L${x} ${y}`,'none','#354e52',1)+circle(px,py,2,red);
-  }).join('') +
-  pinData.map(([, ,x,y],i)=>circle(x,y,7.8,ink)+label(x-(i<9?3:5.8),y+3.5,i+1,10,'#fff')).join(''));
+if (leadCount !== 4 || stories.length-leadCount !== 12 || briefs.length !== 23 ||
+    Object.values(counts).reduce((total,count)=>total+count,0) !== 39) {
+  throw new Error('Expected 4 leads, 12 illustrated cards and 23 briefs.');
+}
 
 const box = (cls,body,tag='div') => `<${tag} class="${cls}" data-text>${body}</${tag}>`;
-function card(story,i) {
-  const [place,headline,...rest]=story;
-  const [tag,source]=rest.slice(-2);
-  return `<article class="card">
+function card([,place,headline,details,tag,source,drawing],i) {
+  return `<article class="card" data-story="${i+1}">
     ${box('place', `<b>${i+1}</b> ${esc(place)}`)}
-    <div class="art">${art[i]}</div>
-    ${box('headline',esc(headline),'h2')}
-    <div class="details">${rest.slice(0,-2).map(s=>box('detail',esc(s))).join('')}</div>
+    <div class="art">${drawing}</div>
+    ${box('headline',headline.map(esc).join('<br>'),'h2')}
+    <div class="details">${details.map(s=>box('detail',esc(s))).join('')}</div>
     <div class="credit">${box('tag '+tag.toLowerCase(),tag)}${box('source',esc(source))}</div>
   </article>`;
 }
-const briefColumn = (entries) => `<div class="brief-column">${entries.map(([place,field,body,pin]) =>
-  box('brief',`<strong>${pin ? `<span class="brief-pin">${pin}</span> ` : ''}${esc(place)}</strong> <span class="field ${field.toLowerCase()}">${field}</span> ${esc(body)}`)).join('')}</div>`;
+function briefColumn(start,end) {
+  return `<div class="brief-column">${briefs.slice(start,end).map(([,place,field,body],i)=>{
+    const number=stories.length+start+i+1;
+    return `<div class="brief ${field}" data-story="${number}">
+      ${box('brief-number',number)}${box('brief-copy',`<strong>${esc(place)}</strong> ${esc(body)}`)}
+    </div>`;
+  }).join('')}</div>`;
+}
+
 
 const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -191,71 +223,71 @@ const html = `<!doctype html>
 *{box-sizing:border-box}
 html,body{margin:0;width:1024px;height:1024px;background:#f4efe3;color:#152a38}
 body{font-family:"Segoe UI",Arial,sans-serif}
-main{width:1024px;height:1024px;padding:16px 25px;display:grid;grid-template-rows:130px 233px 306px 253px 46px;gap:6px}
-header{border-top:3px solid #152a38;border-bottom:1px solid #a99f8e}
-.kicker{font-size:13px;font-weight:800;letter-spacing:3px;margin-top:6px;line-height:18px}
-h1{font-family:Georgia,serif;font-size:66px;letter-spacing:-3px;margin:0;line-height:79px;white-space:nowrap}
-.deck{font-size:17px;line-height:23px;font-weight:650;color:#783626}
-.leads,.grid{display:grid;gap:8px}
-.leads{grid-template-columns:repeat(3,minmax(0,1fr))}
-.grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
-.card{background:#fffaf0;border:1px solid #b7ad9d;border-top:2px solid #405a5d;padding:4px 7px;display:flex;flex-direction:column;min-width:0}
-.place{text-transform:uppercase;font-size:10px;letter-spacing:.65px;font-weight:750;line-height:14px}
-.place b{display:inline-block;text-align:center;min-width:16px;background:#152a38;color:white;letter-spacing:0;margin-right:3px}
-.art{height:62px;flex:none;margin:2px 0 3px;background:#dbe4df}
-.art svg,.map svg{display:block;width:100%;height:100%}
-.leads .art{height:114px;margin:3px 0 4px;background:transparent}
-.headline{font-family:Georgia,serif;font-size:14px;line-height:18px;margin:0;white-space:nowrap;letter-spacing:-.19px}
-.leads .headline{font-size:20px;line-height:25px;letter-spacing:-.5px}
-.detail{font-size:11px;line-height:14px;white-space:nowrap}
-.leads .detail{font-size:12px;line-height:15px}
-.leads .card:nth-child(2) .detail{font-size:10.5px}
-.credit{display:flex;gap:6px;align-items:center;margin-top:auto;line-height:14px}
-.tag{padding:0 4px;font-size:10px;font-weight:800;color:#173731;background:#d9e8dd;letter-spacing:.2px}
+main{width:1024px;height:1024px;padding:16px 23px;display:grid;grid-template-rows:122px 27px 221px 327px 234px 31px;gap:6px}
+header{border-top:3px solid #152a38}
+.masthead{display:flex;justify-content:space-between;align-items:center;margin-top:4px;line-height:15px}
+.kicker{font-size:11px;font-weight:800;letter-spacing:2.5px}
+.edition{font-size:10px;font-weight:750;letter-spacing:.8px;color:#43535b}
+h1{font:700 66px/72px Georgia,serif;letter-spacing:-3px;margin:7px 0 0;white-space:nowrap}
+.deck{font-size:16px;line-height:20px;font-weight:700;color:#783626;white-space:nowrap}
+.regions{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center;background:#203946;color:#fffbef;border-radius:2px}
+.region{display:flex;align-items:baseline;justify-content:center;gap:6px;font-size:10px;line-height:19px;letter-spacing:.4px;text-transform:uppercase;border-left:1px solid #55707a;white-space:nowrap}
+.region:first-child{border-left:0}
+.region b{font-size:14px;color:#ffd894}
+.leads,.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.grid{grid-template-rows:repeat(3,minmax(0,1fr))}
+.card{background:#fffaf0;border:1px solid #c3b9a8;border-top:2px solid #587176;padding:2px 6px;display:flex;flex-direction:column;min-width:0}
+.leads .card{border-top:3px solid #96643b;padding:4px 7px}
+.place{text-transform:uppercase;font-size:9.5px;letter-spacing:.5px;font-weight:750;line-height:11px;white-space:nowrap}
+.leads .place{line-height:14px}
+.place b{display:inline-block;text-align:center;min-width:18px;background:#152a38;color:white;letter-spacing:0;margin-right:3px}
+.art{height:43px;flex:none;margin:2px 0;background:#e9e0ce}
+.art svg{display:block;width:100%;height:100%}
+.leads .art{height:87px;margin:3px 0 4px}
+.headline{font:700 14px/16px Georgia,serif;margin:0;white-space:nowrap;letter-spacing:-.2px}
+.leads .headline{font-size:20px;line-height:22px;letter-spacing:-.35px}
+.detail{font-size:10px;line-height:12px;white-space:nowrap}
+.leads .detail{font-size:10px;line-height:14px}
+.leads .card:nth-child(3) .detail{font-size:9.75px;letter-spacing:-.12px}
+.credit{display:flex;gap:6px;align-items:center;margin-top:auto;line-height:11px;white-space:nowrap}
+.leads .credit{line-height:13px}
+.tag{padding:0 4px;font-size:9px;font-weight:800;color:#173731;background:#d9e8dd;letter-spacing:.15px}
 .tag.near-final{color:#583716;background:#f1dfb8}
 .tag.reported{color:#143952;background:#dfebee}
 .tag.claim{color:#782d1e;background:#f1d9ca}
-.source{font-size:10px;color:#43535b;white-space:nowrap}
-.bottom{display:grid;grid-template-columns:minmax(0,1fr) 302px;gap:13px;border-top:2px solid #152a38;padding-top:7px;padding-bottom:6px}
-.bottom h2{font:700 21px/26px Georgia,serif;margin:0 0 6px}
-.briefs{display:grid;grid-template-rows:32px minmax(0,1fr);min-height:0}
-.brief-grid{display:grid;grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr);gap:9px}
+.source{font-size:9.5px;color:#43535b;white-space:nowrap}
+.bottom{display:grid;grid-template-rows:26px minmax(0,1fr);row-gap:4px;border-top:2px solid #152a38;padding:4px 0 3px}
+.bottom h2{font:700 22px/26px Georgia,serif;margin:0}
+.brief-grid{display:grid;grid-template-columns:minmax(0,1.03fr) minmax(0,.96fr) minmax(0,1.01fr);gap:12px}
 .brief-column{display:flex;flex-direction:column;min-height:0}
-.brief{flex:1 0 auto;font-size:11.5px;line-height:14px;border-top:1px solid #d5cbbb}
-.field,.brief-pin{font-size:10px;font-weight:750;padding:0 3px;border-radius:2px;color:#253853;background:#e2e3ea;white-space:nowrap}
-.field.health,.field.space{color:#15504b;background:#d5e7df}
-.field.sport,.field.chess{color:#594116;background:#efe1ba}
-.field.conflict,.field.disaster,.field.unrest,.field.attack{color:#762f27;background:#efdcd1}
-.brief-pin{color:#fff;background:#152a38}
-.map{border-left:1px solid #b7ad9d;padding-left:10px;display:flex;flex-direction:column}
-.map-content{flex:1;display:flex;flex-direction:column;justify-content:center}
-.map figure{margin:0;background:#dbe9e5;border-radius:4px}
-.map svg{height:171px}
-.map-note{font-size:10px;line-height:15px;margin-top:4px;color:#43535b}
-footer{border-top:1px solid #a99f8e;padding-top:4px;font-size:10px;line-height:13px;color:#364952}
+.brief{flex:1 0 auto;display:grid;grid-template-columns:21px minmax(0,1fr);gap:5px;align-items:start;align-content:center;border-top:1px solid #d5cbbb}
+.brief-copy{font-size:12px;line-height:13px}
+.brief-copy strong{margin-right:2px}
+.brief-number{background:#566d80;color:#fff;text-align:center;font-size:9.5px;font-weight:800;line-height:13px;border-radius:2px}
+.government{--field:#566d80}.security{--field:#923f38}.society{--field:#79614b}
+.economy{--field:#396355}.sport{--field:#735a83}.space{--field:#315c7d}
+.brief .brief-number{background:var(--field)}
+footer{border-top:1px solid #a99f8e;padding-top:2px;font-size:10px;line-height:13px;color:#364952}
 </style></head><body><main>
 <header>
-${box('kicker','THE WORLD IN ONE DAY')}
+<div class="masthead">${box('kicker','THE WORLD IN ONE DAY')}${box('edition','39 STORIES · ALL DATED OR FIRST REPORTED 29 NOVEMBER 2026')}</div>
 ${box('date','Sunday 29 November 2026','h1')}
-${box('deck',"Spain's right wins majority · Zelensky open to ceasefire · Saudi coalition strikes Houthis")}
+${box('deck',"Spain's right wins majority · Israel approves Gaza force pilot · Zelensky open to ceasefire")}
 </header>
-<section class="leads" aria-label="Lead stories">${stories.slice(0,3).map(card).join('')}</section>
-<section class="grid" aria-label="More world news">${stories.slice(3).map((s,i)=>card(s,i+3)).join('')}</section>
+<section class="regions" aria-label="Story counts by region">
+${regions.map(region=>box('region',`${region} <b>${counts[region]}</b>`)).join('')}
+</section>
+<section class="leads" aria-label="Lead stories">${stories.slice(0,leadCount).map(card).join('')}</section>
+<section class="grid" aria-label="More world news">${stories.slice(leadCount).map((story,i)=>card(story,i+leadCount)).join('')}</section>
 <section class="bottom">
-<div class="briefs">${box('section-title','Also on Sunday 29 November','h2')}
-<div class="brief-grid">
-${briefColumn(briefs.slice(0,7))}
-${briefColumn(briefs.slice(7))}
-</div></div>
-<div class="map">${box('section-title','Where it happened','h2')}
-<div class="map-content"><figure>${map}</figure>
-${box('map-note','7 marks the OPEC Secretariat in Vienna')}</div></div>
+${box('section-title','Also on Sunday 29 November','h2')}
+<div class="brief-grid">${briefColumn(0,9)}${briefColumn(9,16)}${briefColumn(16,23)}</div>
 </section>
 <footer>
-${box('footer-line','All items happened or were first reported on 29 Nov 2026. Drawings are illustrations, not photos.')}
 ${box('footer-line','NEAR-FINAL = near-complete official count as reported  ·  CONFIRMED = official count or event on record')}
-${box('footer-line','REPORTED = named outlets  ·  CLAIM = one side’s assertion, not independently verified')}
+${box('footer-line','REPORTED = named outlets  ·  CLAIM = one side’s assertion, not independently verified  ·  Drawings are illustrations, not photos.')}
 </footer>
+
 </main><output id="layout-result" hidden></output>
 <script>
 const tolerance = .35;
@@ -296,8 +328,16 @@ function checkLayout(){
       const own=el.getBoundingClientRect();
       layoutBounds.push({left:own.left,right:own.right,top:-Infinity,bottom:Infinity});
     }
+    const textSizes=[...el.childNodes].some(n=>n.nodeType===Node.TEXT_NODE && n.textContent.trim())
+      ? [el,...el.querySelectorAll('b,strong')]
+      : [...el.querySelectorAll('b,strong')];
+    for(const text of textSizes){
+      const matrix=isSvg ? text.getScreenCTM() : null;
+      const scale=matrix ? Math.min(Math.hypot(matrix.a,matrix.b),Math.hypot(matrix.c,matrix.d)) : 1;
+      if(parseFloat(getComputedStyle(text).fontSize)*scale<8.99) issues.push('Text smaller than 9 px: '+name);
+    }
     for(let parent=el.parentElement;parent;parent=parent.parentElement){
-      if(parent.matches('.card,.brief-column,.briefs,.map,.bottom,header,footer')){
+      if(parent.matches('.art,.card,.brief,.brief-column,.brief-grid,.bottom,.regions,header,footer')){
         layoutBounds.push(parent.getBoundingClientRect());
       }
       const style=getComputedStyle(parent);
